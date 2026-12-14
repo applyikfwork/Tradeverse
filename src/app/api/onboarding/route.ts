@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getServerDbClient } from "@/lib/supabase/admin";
 import { ensurePlayerInitialized } from "@/lib/services/player";
 
 const OnboardingSchema = z.object({
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const admin = createAdminClient();
+    const admin = await getServerDbClient();
     const { data: existing } = await admin
       .from("profiles")
       .select("id")

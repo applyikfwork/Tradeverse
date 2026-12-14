@@ -1,4 +1,11 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createClient as createServerSupabaseClient } from "@/lib/supabase/server";
+
+export function hasServiceRoleKey(): boolean {
+  return Boolean(
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY
+  );
+}
 
 export function createAdminClient() {
   if (typeof window !== "undefined") {
@@ -21,4 +28,15 @@ export function createAdminClient() {
       persistSession: false,
     },
   });
+}
+
+/**
+ * Returns the service-role admin client when configured, otherwise falls back
+ * to the authenticated user's SSR Supabase client (enforced by RLS).
+ */
+export async function getServerDbClient() {
+  if (hasServiceRoleKey()) {
+    return createAdminClient();
+  }
+  return createServerSupabaseClient();
 }

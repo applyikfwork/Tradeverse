@@ -1,4 +1,4 @@
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getServerDbClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditCategory, getLevelFromXP } from "@/lib/constants";
 
@@ -69,8 +69,8 @@ export async function ensurePlayerInitialized(
   userId: string,
   email?: string | null
 ) {
-  const admin = createAdminClient();
-  const { error } = await admin.rpc("initialize_player", {
+  const db = await getServerDbClient();
+  const { error } = await db.rpc("initialize_player", {
     p_user_id: userId,
     p_email: email ?? null,
   });
@@ -92,7 +92,7 @@ export async function getAuthenticatedPlayer(): Promise<{
   // Ensure idempotent initialization
   await ensurePlayerInitialized(user.id, user.email);
 
-  const admin = createAdminClient();
+  const admin = await getServerDbClient();
 
   const [
     profileRes,

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, Award, Building2, CandlestickChart, GraduationCap, Landmark, Newspaper, Target, Trophy, Users } from "lucide-react";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { getServerDbClient } from "@/lib/supabase/admin";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/StateViews";
 import { formatDateIN, formatINR, formatINRCompact } from "@/lib/format";
@@ -12,7 +12,7 @@ export default async function DashboardPage() {
   if (!auth) redirect("/login");
   const { snapshot } = auth;
 
-  const admin = createAdminClient();
+  const admin = await getServerDbClient();
 
   const [
     openPositionsRes,

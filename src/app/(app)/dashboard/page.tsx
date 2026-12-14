@@ -1,6 +1,21 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, Award, Building2, CandlestickChart, GraduationCap, Landmark, Newspaper, Target, Trophy, Users } from "lucide-react";
+import {
+  ArrowUpRight,
+  Award,
+  Building2,
+  CandlestickChart,
+  CreditCard,
+  GraduationCap,
+  Landmark,
+  Newspaper,
+  ShieldCheck,
+  Target,
+  TrendingUp,
+  Trophy,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { getServerDbClient } from "@/lib/supabase/admin";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -80,23 +95,23 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Top Hero / Welcome */}
-      <Card className="p-5 sm:p-6">
+      <Card className="p-5 sm:p-6 border-l-4 border-l-[#2B59E6]">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#315FE8]/10 text-[#315FE8] text-xs font-semibold">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#EEF3FE] text-[#2B59E6] text-xs font-bold">
                 Level {snapshot.progression.level} • {snapshot.progression.current_title}
               </span>
-              <span className="text-xs text-[#687386]">
-                {snapshot.progression.total_xp} XP
+              <span className="text-xs font-semibold text-[#5B667A]">
+                {snapshot.progression.total_xp} XP ({snapshot.progression.progress_percent}% to next level)
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-[#172033]">
+            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111827]">
               Welcome back, {snapshot.profile.display_name}
             </h1>
-            <div className="w-full max-w-xs bg-[#F1F4F9] h-2 rounded-full overflow-hidden mt-2">
+            <div className="w-full max-w-sm bg-[#EFF3F9] h-2 rounded-full overflow-hidden mt-2">
               <div
-                className="bg-[#315FE8] h-full rounded-full transition-all"
+                className="bg-[#2B59E6] h-full rounded-full transition-all duration-300"
                 style={{ width: `${snapshot.progression.progress_percent}%` }}
               />
             </div>
@@ -105,23 +120,23 @@ export default async function DashboardPage() {
           <div className="flex flex-wrap gap-2">
             <Link
               href="/academy"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F9FC] border border-[#E6EAF0] hover:border-[#315FE8] text-xs font-semibold text-[#172033]"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F7FB] border border-[#E4E9F2] hover:border-[#2B59E6] text-xs font-bold text-[#111827]"
             >
-              <GraduationCap className="h-3.5 w-3.5 text-[#315FE8]" />
+              <GraduationCap className="h-4 w-4 text-[#2B59E6]" />
               Academy
             </Link>
             <Link
               href="/bank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7F9FC] border border-[#E6EAF0] hover:border-[#315FE8] text-xs font-semibold text-[#172033]"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F5F7FB] border border-[#E4E9F2] hover:border-[#128F5A] text-xs font-bold text-[#111827]"
             >
-              <Landmark className="h-3.5 w-3.5 text-[#315FE8]" />
-              Bank
+              <Landmark className="h-4 w-4 text-[#128F5A]" />
+              Tradeverse Bank
             </Link>
             <Link
               href="/trade"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#315FE8] hover:bg-[#254ED0] text-white text-xs font-semibold"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#2B59E6] hover:bg-[#1E47C7] text-white text-xs font-bold shadow-xs"
             >
-              <CandlestickChart className="h-3.5 w-3.5" />
+              <CandlestickChart className="h-4 w-4" />
               Trading Arena
             </Link>
           </div>
@@ -130,49 +145,86 @@ export default async function DashboardPage() {
 
       {/* Financial Overview (Distinct Wallet vs Net Worth vs Debt) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Wallet Available</div>
-          <div className="text-lg font-bold font-mono tabular-nums text-[#172033] mt-1">
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Wallet Available</span>
+            <span className="h-7 w-7 rounded-lg bg-[#EEF3FE] text-[#2B59E6] flex items-center justify-center">
+              <Wallet className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="text-lg font-extrabold font-mono tabular-nums text-[#111827]">
             {formatINR(snapshot.wallet.available_balance)}
           </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Trading Margin</div>
-          <div className="text-lg font-bold font-mono tabular-nums text-[#315FE8] mt-1">
+
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Trading Margin</span>
+            <span className="h-7 w-7 rounded-lg bg-[#EEF3FE] text-[#2B59E6] flex items-center justify-center">
+              <TrendingUp className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="text-lg font-extrabold font-mono tabular-nums text-[#2B59E6]">
             {formatINR(snapshot.trading.used_margin)}
           </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Outstanding Loan</div>
-          <div className="text-lg font-bold font-mono tabular-nums text-[#DC4848] mt-1">
+
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Outstanding Loan</span>
+            <span className="h-7 w-7 rounded-lg bg-[#D63B3B]/10 text-[#D63B3B] flex items-center justify-center">
+              <CreditCard className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="text-lg font-extrabold font-mono tabular-nums text-[#D63B3B]">
             {formatINR(snapshot.bank.outstanding_debt)}
           </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Total Empire Value</div>
-          <div className="text-lg font-bold font-mono tabular-nums text-[#C99B36] mt-1">
+
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Empire Value</span>
+            <span className="h-7 w-7 rounded-lg bg-[#C4912C]/15 text-[#9A6F18] flex items-center justify-center">
+              <Building2 className="h-3.5 w-3.5" />
+            </span>
+          </div>
+          <div className="text-lg font-extrabold font-mono tabular-nums text-[#C4912C]">
             {formatINRCompact(snapshot.empire.total_empire_value)}
           </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Verified Net Worth</div>
+
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Verified Net Worth</span>
+            <span className="h-7 w-7 rounded-lg bg-[#128F5A]/10 text-[#128F5A] flex items-center justify-center">
+              <Landmark className="h-3.5 w-3.5" />
+            </span>
+          </div>
           <div
-            className={`text-lg font-bold font-mono tabular-nums mt-1 ${
-              snapshot.netWorth >= 0 ? "text-[#159B62]" : "text-[#DC4848]"
+            className={`text-lg font-extrabold font-mono tabular-nums ${
+              snapshot.netWorth >= 0 ? "text-[#128F5A]" : "text-[#D63B3B]"
             }`}
           >
             {formatINR(snapshot.netWorth)}
           </div>
         </Card>
-        <Card className="p-4">
-          <div className="text-xs text-[#687386]">Credit Score</div>
-          <div className="text-lg font-bold font-mono tabular-nums text-[#172033] mt-1">
-            {snapshot.bank.credit_score > 0
-              ? `${snapshot.bank.credit_score} / 1000`
-              : "Not Established"}
+
+        <Card className="p-4 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#5B667A]">Credit Score</span>
+            <span className="h-7 w-7 rounded-lg bg-[#EFF3F9] text-[#111827] flex items-center justify-center">
+              <ShieldCheck className="h-3.5 w-3.5" />
+            </span>
           </div>
-          <div className="text-[11px] text-[#687386]">
-            {snapshot.bank.credit_category}
+          <div>
+            <div className="text-lg font-extrabold font-mono tabular-nums text-[#111827]">
+              {snapshot.bank.credit_score > 0
+                ? `${snapshot.bank.credit_score} / 1000`
+                : "Not Established"}
+            </div>
+            <div className="text-[11px] font-medium text-[#5B667A]">
+              {snapshot.bank.credit_category}
+            </div>
           </div>
         </Card>
       </div>

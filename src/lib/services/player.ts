@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getServerDbClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCreditCategory, getLevelFromXP } from "@/lib/constants";
@@ -79,9 +80,9 @@ export async function ensurePlayerInitialized(
   }
 }
 
-export async function getAuthenticatedPlayer(): Promise<{
+export const getAuthenticatedPlayer = cache(async (): Promise<{
   snapshot: PlayerSnapshot;
-} | null> {
+} | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -89,10 +90,18 @@ export async function getAuthenticatedPlayer(): Promise<{
 
   if (!user) return null;
 
-  // Ensure idempotent initialization
-  await ensurePlayerInitialized(user.id, user.email);
-
   const admin = await getServerDbClient();
+
+  // Fast-path: check if profile already exists before calling initialize_player RPC
+  const { data: existingProfile } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!existingProfile) {
+    await ensurePlayerInitialized(user.id, user.email);
+  }
 
   const [
     profileRes,
@@ -261,4 +270,4 @@ export async function getAuthenticatedPlayer(): Promise<{
       adminRoles: (rolesRes.data ?? []).map((r) => String(r.role)),
     },
   };
-}
+});

@@ -11,7 +11,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-white border border-[#E6EAF0] rounded-2xl shadow-[0_1px_3px_rgba(23,32,51,0.04)]",
+        "bg-white border border-[#E6EAF0] rounded-2xl shadow-[0_1px_2px_rgba(23,32,51,0.03)] hover:shadow-[0_4px_12px_rgba(23,32,51,0.05)] transition-shadow duration-200",
         className
       )}
     >
@@ -39,7 +39,9 @@ export function CardHeader({
       )}
     >
       <div>
-        <h2 className="text-[15px] font-semibold text-[#172033]">{title}</h2>
+        <h2 className="text-[15px] font-bold tracking-tight text-[#172033]">
+          {title}
+        </h2>
         {subtitle ? (
           <p className="text-xs text-[#687386] mt-0.5">{subtitle}</p>
         ) : null}

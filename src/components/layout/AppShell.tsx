@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
   Wallet,
@@ -25,8 +25,9 @@ import {
   Menu,
   X,
   User,
+  Loader2,
 } from "lucide-react";
-import { cn, formatINR, formatDateIN } from "@/lib/format";
+import { cn, formatINR, formatINRCompact, formatDateIN } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { PlayerSnapshot } from "@/lib/services/player";
 import { SimulationBanner } from "@/components/ui/StateViews";
@@ -77,7 +78,7 @@ const MOBILE_BOTTOM_NAV = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/bank", label: "Bank", icon: Landmark },
   { href: "/trade", label: "Trade", icon: CandlestickChart },
-  { href: "/empire", label: "Empire", icon: Building2 },
+  { href: "/missions", label: "Missions", icon: Target },
   { href: "/social", label: "Social", icon: Users },
 ];
 
@@ -92,6 +93,17 @@ export function AppShell({
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
+
+  function handleNavClick(href: string) {
+    if (href !== pathname) {
+      setPendingHref(href);
+    }
+  }
 
   async function handleLogout() {
     const supabase = createClient();
@@ -102,24 +114,36 @@ export function AppShell({
 
   return (
     <div className="min-h-screen flex bg-[#F7F9FC] text-[#172033]">
+      {/* Global Instant Navigation Progress Bar */}
+      {pendingHref ? (
+        <div className="fixed top-0 inset-x-0 h-[3px] z-50 bg-[#315FE8]/15 overflow-hidden">
+          <div className="h-full w-1/3 bg-[#315FE8] tv-nav-progress rounded-full" />
+        </div>
+      ) : null}
+
       {/* Desktop Collapsible Left Sidebar */}
       <aside
         className={cn(
           "hidden lg:flex flex-col bg-white border-r border-[#E6EAF0] sticky top-0 h-screen transition-all duration-200 shrink-0",
-          collapsed ? "w-[74px]" : "w-[252px]"
+          collapsed ? "w-[74px]" : "w-[256px]"
         )}
       >
         <div className="h-16 px-4 flex items-center justify-between border-b border-[#E6EAF0]">
           {!collapsed ? (
-            <Link href="/dashboard" className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-bold text-sm">
+            <Link
+              href="/dashboard"
+              prefetch={true}
+              onClick={() => handleNavClick("/dashboard")}
+              className="flex items-center gap-2.5"
+            >
+              <div className="h-9 w-9 rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
                 TV
               </div>
               <div>
                 <div className="text-sm font-extrabold tracking-tight text-[#172033]">
                   TRADEVERSE
                 </div>
-                <div className="text-[10px] font-medium text-[#687386]">
+                <div className="text-[10px] font-semibold text-[#687386]">
                   INDIA • INR (₹)
                 </div>
               </div>
@@ -127,7 +151,9 @@ export function AppShell({
           ) : (
             <Link
               href="/dashboard"
-              className="h-8 w-8 mx-auto rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-bold text-sm"
+              prefetch={true}
+              onClick={() => handleNavClick("/dashboard")}
+              className="h-9 w-9 mx-auto rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-extrabold text-sm"
             >
               TV
             </Link>
@@ -153,7 +179,7 @@ export function AppShell({
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               {!collapsed ? (
-                <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#687386]">
+                <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#687386]">
                   {group.label}
                 </div>
               ) : null}
@@ -163,19 +189,28 @@ export function AppShell({
                   const active =
                     pathname === item.href ||
                     pathname.startsWith(item.href + "/");
+                  const isPending = pendingHref === item.href;
                   return (
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        prefetch={true}
+                        onClick={() => handleNavClick(item.href)}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors",
+                          "flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium active:scale-[0.98]",
                           active
                             ? "bg-[#315FE8]/10 text-[#315FE8] font-semibold"
+                            : isPending
+                            ? "bg-[#F1F4F9] text-[#315FE8] font-semibold"
                             : "text-[#687386] hover:bg-[#F1F4F9] hover:text-[#172033]"
                         )}
                       >
-                        <Icon className="h-4 w-4 shrink-0" />
+                        {isPending ? (
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#315FE8]" />
+                        ) : (
+                          <Icon className="h-4 w-4 shrink-0" />
+                        )}
                         {!collapsed ? (
                           <span className="truncate flex-1">{item.label}</span>
                         ) : null}
@@ -197,29 +232,37 @@ export function AppShell({
           {player.adminRoles.length > 0 ? (
             <div>
               {!collapsed ? (
-                <div className="px-2.5 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#C99B36]">
+                <div className="px-2.5 mb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#C99B36]">
                   Administration
                 </div>
               ) : null}
               <Link
                 href="/admin"
+                prefetch={true}
+                onClick={() => handleNavClick("/admin")}
                 className={cn(
-                  "flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium transition-colors",
+                  "flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-medium active:scale-[0.98]",
                   pathname.startsWith("/admin")
                     ? "bg-[#C99B36]/15 text-[#9A741E] font-semibold"
                     : "text-[#687386] hover:bg-[#F1F4F9] hover:text-[#172033]"
                 )}
               >
-                <Shield className="h-4 w-4 shrink-0 text-[#C99B36]" />
+                {pendingHref === "/admin" ? (
+                  <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#C99B36]" />
+                ) : (
+                  <Shield className="h-4 w-4 shrink-0 text-[#C99B36]" />
+                )}
                 {!collapsed ? <span>Admin Centre</span> : null}
               </Link>
             </div>
           ) : null}
         </nav>
 
-        <div className="p-3 border-t border-[#E6EAF0] space-y-1">
+        <div className="p-3 border-t border-[#E6EAF0] space-y-2">
           <Link
             href={`/profile/${player.profile.username}`}
+            prefetch={true}
+            onClick={() => handleNavClick(`/profile/${player.profile.username}`)}
             className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl hover:bg-[#F1F4F9]"
           >
             <div className="h-8 w-8 rounded-full bg-[#315FE8]/10 text-[#315FE8] flex items-center justify-center font-bold text-xs shrink-0">
@@ -248,35 +291,51 @@ export function AppShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+      <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
         {/* Top Header */}
-        <header className="h-16 bg-white border-b border-[#E6EAF0] px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <header className="h-16 bg-white/95 backdrop-blur-xs border-b border-[#E6EAF0] px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-xl border border-[#E6EAF0] text-[#172033]"
+              className="lg:hidden p-2 rounded-xl border border-[#E6EAF0] text-[#172033] hover:bg-[#F1F4F9]"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="hidden sm:block">
-              <div className="text-xs text-[#687386]">
+              <div className="text-[11px] text-[#687386] font-medium">
                 {formatDateIN(new Date())} • India (INR)
               </div>
-              <div className="text-sm font-semibold text-[#172033]">
-                Welcome, {player.profile.display_name}
+              <div className="text-sm font-bold text-[#172033]">
+                {player.profile.display_name}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-4">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden md:block px-3 py-1.5 rounded-xl bg-[#F7F9FC] border border-[#E6EAF0] text-right">
+              <div className="text-[10px] uppercase tracking-wider text-[#687386] font-semibold">
+                Net Worth
+              </div>
+              <div
+                className={cn(
+                  "text-xs sm:text-sm font-bold font-mono tabular-nums",
+                  player.netWorth >= 0 ? "text-[#159B62]" : "text-[#DC4848]"
+                )}
+              >
+                {formatINRCompact(player.netWorth)}
+              </div>
+            </div>
+
             <Link
               href="/wallet"
-              className="px-3 py-1.5 rounded-xl bg-[#F7F9FC] border border-[#E6EAF0] hover:border-[#315FE8]/40 transition-colors text-right"
+              prefetch={true}
+              onClick={() => handleNavClick("/wallet")}
+              className="px-3 py-1.5 rounded-xl bg-[#F7F9FC] border border-[#E6EAF0] hover:border-[#315FE8]/50 text-right"
             >
-              <div className="text-[10px] uppercase tracking-wider text-[#687386]">
-                Wallet Balance
+              <div className="text-[10px] uppercase tracking-wider text-[#687386] font-semibold">
+                Wallet
               </div>
               <div className="text-xs sm:text-sm font-bold font-mono tabular-nums text-[#172033]">
                 {formatINR(player.wallet.available_balance)}
@@ -285,8 +344,10 @@ export function AppShell({
 
             <Link
               href="/notifications"
+              prefetch={true}
+              onClick={() => handleNavClick("/notifications")}
               aria-label="Notifications"
-              className="relative p-2 rounded-xl border border-[#E6EAF0] bg-white hover:bg-[#F1F4F9]"
+              className="relative p-2.5 rounded-xl border border-[#E6EAF0] bg-white hover:bg-[#F1F4F9]"
             >
               <Bell className="h-4 w-4 text-[#172033]" />
               {player.unreadNotifications > 0 ? (
@@ -298,10 +359,12 @@ export function AppShell({
 
             <Link
               href={`/profile/${player.profile.username}`}
-              className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-[#E6EAF0] hover:bg-[#F1F4F9]"
+              prefetch={true}
+              onClick={() => handleNavClick(`/profile/${player.profile.username}`)}
+              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-xl border border-[#E6EAF0] hover:bg-[#F1F4F9]"
             >
               <User className="h-4 w-4 text-[#315FE8]" />
-              <span className="text-xs font-semibold text-[#172033]">
+              <span className="text-xs font-bold text-[#172033]">
                 Lv {player.progression.level}
               </span>
             </Link>
@@ -331,17 +394,27 @@ export function AppShell({
               <div className="flex-1 overflow-y-auto p-3 space-y-4">
                 {NAV_GROUPS.map((g) => (
                   <div key={g.label}>
-                    <div className="px-2 mb-1 text-[11px] font-semibold uppercase text-[#687386]">
+                    <div className="px-2 mb-1 text-[11px] font-bold uppercase text-[#687386]">
                       {g.label}
                     </div>
                     {g.items.map((item) => {
                       const Icon = item.icon;
+                      const active = pathname === item.href;
                       return (
                         <Link
                           key={item.href}
                           href={item.href}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm text-[#172033] hover:bg-[#F1F4F9]"
+                          prefetch={true}
+                          onClick={() => {
+                            handleNavClick(item.href);
+                            setMobileMenuOpen(false);
+                          }}
+                          className={cn(
+                            "flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-sm font-medium",
+                            active
+                              ? "bg-[#315FE8]/10 text-[#315FE8] font-semibold"
+                              : "text-[#172033] hover:bg-[#F1F4F9]"
+                          )}
                         >
                           <Icon className="h-4 w-4 text-[#687386]" />
                           <span>{item.label}</span>
@@ -353,8 +426,12 @@ export function AppShell({
                 {player.adminRoles.length > 0 ? (
                   <Link
                     href="/admin"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-2.5 py-2 rounded-xl text-sm font-semibold text-[#9A741E] bg-[#C99B36]/10"
+                    prefetch={true}
+                    onClick={() => {
+                      handleNavClick("/admin");
+                      setMobileMenuOpen(false);
+                    }}
+                    className="flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-sm font-semibold text-[#9A741E] bg-[#C99B36]/10"
                   >
                     <Shield className="h-4 w-4" />
                     <span>Admin Centre</span>
@@ -384,21 +461,28 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile quick navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white border-t border-[#E6EAF0] flex items-center justify-around z-30"
+        className="lg:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 backdrop-blur-xs border-t border-[#E6EAF0] flex items-center justify-around z-30"
       >
         {MOBILE_BOTTOM_NAV.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
+          const isPending = pendingHref === item.href;
           return (
             <Link
               key={item.href}
               href={item.href}
+              prefetch={true}
+              onClick={() => handleNavClick(item.href)}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium",
-                active ? "text-[#315FE8]" : "text-[#687386]"
+                "flex flex-col items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-[11px] font-semibold active:scale-95",
+                active || isPending ? "text-[#315FE8]" : "text-[#687386]"
               )}
             >
-              <Icon className="h-5 w-5" />
+              {isPending ? (
+                <Loader2 className="h-5 w-5 animate-spin text-[#315FE8]" />
+              ) : (
+                <Icon className="h-5 w-5" />
+              )}
               <span>{item.label}</span>
             </Link>
           );

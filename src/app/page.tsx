@@ -11,6 +11,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { APP_TAGLINE, SIMULATION_BADGE_TEXT } from "@/lib/constants";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export default function HomePage() {
   return (
@@ -19,9 +20,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#E4E9F2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-[#2B59E6] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
-              TV
-            </div>
+            <BrandLogo size={38} />
             <div className="flex items-center gap-2">
               <span className="font-extrabold text-base tracking-tight text-[#111827]">
                 TRADEVERSE

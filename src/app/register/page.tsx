@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { SimulationBanner } from "@/components/ui/StateViews";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -65,10 +66,8 @@ export default function RegisterPage() {
     <div className="min-h-screen bg-[#F7F9FC] flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-4">
         <div className="text-center space-y-1">
-          <Link href="/" className="inline-flex items-center gap-2 font-extrabold text-xl text-[#172033]">
-            <span className="h-8 w-8 rounded-xl bg-[#315FE8] text-white flex items-center justify-center text-xs">
-              TV
-            </span>
+          <Link href="/" className="inline-flex items-center gap-2.5 font-extrabold text-xl text-[#172033]">
+            <BrandLogo size={36} />
             TRADEVERSE
           </Link>
           <p className="text-xs text-[#687386]">

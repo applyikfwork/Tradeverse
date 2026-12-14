@@ -31,6 +31,7 @@ import { cn, formatINR, formatINRCompact, formatDateIN } from "@/lib/format";
 import { createClient } from "@/lib/supabase/client";
 import type { PlayerSnapshot } from "@/lib/services/player";
 import { SimulationBanner } from "@/components/ui/StateViews";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 
 const NAV_GROUPS = [
   {
@@ -136,9 +137,7 @@ export function AppShell({
               onClick={() => handleNavClick("/dashboard")}
               className="flex items-center gap-2.5"
             >
-              <div className="h-9 w-9 rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-extrabold text-sm shadow-xs">
-                TV
-              </div>
+              <BrandLogo size={36} />
               <div>
                 <div className="text-sm font-extrabold tracking-tight text-[#172033]">
                   TRADEVERSE
@@ -153,9 +152,9 @@ export function AppShell({
               href="/dashboard"
               prefetch={true}
               onClick={() => handleNavClick("/dashboard")}
-              className="h-9 w-9 mx-auto rounded-xl bg-[#315FE8] text-white flex items-center justify-center font-extrabold text-sm"
+              className="mx-auto"
             >
-              TV
+              <BrandLogo size={36} />
             </Link>
           )}
           <button
@@ -380,9 +379,12 @@ export function AppShell({
             />
             <div className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col border-r border-[#E6EAF0] z-10">
               <div className="h-16 px-4 flex items-center justify-between border-b border-[#E6EAF0]">
-                <span className="font-extrabold text-[#172033]">
-                  TRADEVERSE
-                </span>
+                <div className="flex items-center gap-2.5">
+                  <BrandLogo size={32} />
+                  <span className="font-extrabold text-[#172033]">
+                    TRADEVERSE
+                  </span>
+                </div>
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}

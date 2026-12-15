@@ -117,3 +117,31 @@ export function computeRSI(candles: Candle[], period = 14): number | null {
   const rs = gains / losses;
   return Number((100 - 100 / (1 + rs)).toFixed(2));
 }
+
+export function computeBollingerBands(
+  candles: Candle[],
+  period = 20,
+  mult = 2
+): {
+  upper: { time: number; value: number }[];
+  lower: { time: number; value: number }[];
+} {
+  const upper: { time: number; value: number }[] = [];
+  const lower: { time: number; value: number }[] = [];
+  for (let i = period - 1; i < candles.length; i++) {
+    const slice = candles.slice(i - period + 1, i + 1);
+    const mean = slice.reduce((s, c) => s + c.close, 0) / period;
+    const variance =
+      slice.reduce((s, c) => s + Math.pow(c.close - mean, 2), 0) / period;
+    const std = Math.sqrt(variance);
+    upper.push({
+      time: candles[i].time,
+      value: Number((mean + mult * std).toFixed(2)),
+    });
+    lower.push({
+      time: candles[i].time,
+      value: Number((mean - mult * std).toFixed(2)),
+    });
+  }
+  return { upper, lower };
+}

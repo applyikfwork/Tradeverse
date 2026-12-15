@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { TradingArenaClient } from "@/components/trading/TradingArenaClient";
+import { ContextDisclaimer } from "@/components/ui/StateViews";
 
 export default async function TradePage() {
   const auth = await getAuthenticatedPlayer();
@@ -31,6 +32,7 @@ export default async function TradePage() {
           Practice INR-denominated trading with server-side execution, spread, fees, and risk controls.
         </p>
       </div>
+      <ContextDisclaimer text="SIMULATION ONLY — No real trades or financial transactions are executed." />
 
       <TradingArenaClient
         assets={assetsRes.data ?? []}

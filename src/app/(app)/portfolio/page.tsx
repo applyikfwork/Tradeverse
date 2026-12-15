@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/StateViews";
+import { EmptyState, ContextDisclaimer } from "@/components/ui/StateViews";
 import { formatDateTimeIN, formatINR } from "@/lib/format";
 import { JournalEditor } from "@/components/trading/JournalEditor";
 
@@ -52,6 +52,7 @@ export default async function PortfolioPage() {
           All-time verified simulated performance statistics and trade-by-trade reflection journal.
         </p>
       </div>
+      <ContextDisclaimer text="All performance figures are simulated and do not represent actual investment returns." />
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <Card className="p-4">

@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { APP_TAGLINE, SIMULATION_BADGE_TEXT } from "@/lib/constants";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 export default function HomePage() {
   return (
@@ -247,6 +248,8 @@ export default function HomePage() {
           </Link>
         </section>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

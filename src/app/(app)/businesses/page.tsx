@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BusinessesClient } from "@/components/empire/BusinessesClient";
+import { ContextDisclaimer } from "@/components/ui/StateViews";
 
 export default async function BusinessesPage() {
   const auth = await getAuthenticatedPlayer();
@@ -25,6 +26,7 @@ export default async function BusinessesPage() {
           Settle 6-hour operating cycles with auditable revenue and expense ledger entries.
         </p>
       </div>
+      <ContextDisclaimer text="All assets, valuations, revenue and ownership are fictional game data." />
 
       <BusinessesClient businesses={businesses ?? []} />
     </div>

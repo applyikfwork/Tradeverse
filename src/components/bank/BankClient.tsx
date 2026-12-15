@@ -436,6 +436,10 @@ export function BankClient({
                   </div>
                 </div>
 
+                <div className="text-[11px] text-[#687386] bg-[#F5F7FB] border border-[#E4E9F2] rounded-xl p-2.5">
+                  This is a fictional in-game loan. It does not create a real-world debt.
+                </div>
+
                 <button
                   type="submit"
                   disabled={loading}

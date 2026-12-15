@@ -12,6 +12,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -21,6 +23,12 @@ export default function RegisterPage() {
     setError(null);
     setSuccessMsg(null);
 
+    if (!acceptedPolicies) {
+      setError(
+        "Please read and agree to the Terms & Conditions and acknowledge the Privacy Policy to continue."
+      );
+      return;
+    }
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
@@ -34,11 +42,18 @@ export default function RegisterPage() {
     try {
       const supabase = createClient();
       const origin = window.location.origin;
+      const consentedAt = new Date().toISOString();
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
         options: {
           emailRedirectTo: `${origin}/auth/callback?next=/onboarding`,
+          data: {
+            terms_version: "1.0.0",
+            privacy_version: "1.0.0",
+            marketing_opt_in: marketingOptIn,
+            consented_at: consentedAt,
+          },
         },
       });
 
@@ -48,6 +63,16 @@ export default function RegisterPage() {
       }
 
       if (data.session) {
+        await fetch("/api/consent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            terms_version: "1.0.0",
+            privacy_version: "1.0.0",
+            marketing_opt_in: marketingOptIn,
+          }),
+        }).catch(() => null);
+
         router.push("/onboarding");
         router.refresh();
       } else {
@@ -141,6 +166,49 @@ export default function RegisterPage() {
               placeholder="••••••••"
               className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6EAF0] text-sm focus:outline-none focus:border-[#315FE8]"
             />
+          </div>
+
+          <div className="space-y-2.5 pt-1">
+            <label className="flex items-start gap-2.5 text-xs text-[#172033] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedPolicies}
+                onChange={(e) => setAcceptedPolicies(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 accent-[#315FE8] shrink-0"
+              />
+              <span className="leading-relaxed">
+                I have read and agree to the{" "}
+                <Link
+                  href="/terms-and-conditions"
+                  target="_blank"
+                  className="text-[#315FE8] font-semibold underline"
+                >
+                  Terms &amp; Conditions
+                </Link>{" "}
+                and acknowledge the{" "}
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  className="text-[#315FE8] font-semibold underline"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
+            <label className="flex items-start gap-2.5 text-xs text-[#687386] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={marketingOptIn}
+                onChange={(e) => setMarketingOptIn(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#315FE8] shrink-0"
+              />
+              <span className="leading-relaxed">
+                Optional: I would like to receive platform updates and educational announcements.
+              </span>
+            </label>
           </div>
 
           <button

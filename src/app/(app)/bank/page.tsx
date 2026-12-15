@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BankClient } from "@/components/bank/BankClient";
+import { ContextDisclaimer } from "@/components/ui/StateViews";
 
 export default async function BankPage() {
   const auth = await getAuthenticatedPlayer();
@@ -71,6 +72,7 @@ export default async function BankPage() {
           Virtual savings, eligibility-based INR loans, repayment schedules, and 0–1000 credit scoring.
         </p>
       </div>
+      <ContextDisclaimer text="Virtual banking simulation. No actual deposits, loans or credit facilities are provided." />
 
       <BankClient
         accountNumber={snapshot.bank.account_number}

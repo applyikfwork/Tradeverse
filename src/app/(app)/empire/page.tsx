@@ -4,7 +4,7 @@ import { Building2, Briefcase, ShoppingBag } from "lucide-react";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/StateViews";
+import { EmptyState, ContextDisclaimer } from "@/components/ui/StateViews";
 import { formatDateIN, formatINR } from "@/lib/format";
 
 export default async function EmpirePage() {
@@ -44,6 +44,7 @@ export default async function EmpirePage() {
           <ShoppingBag className="h-4 w-4" /> Browse Marketplace
         </Link>
       </div>
+      <ContextDisclaimer text="All assets, valuations, revenue and ownership are fictional game data." />
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5">

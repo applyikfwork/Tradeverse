@@ -32,6 +32,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { PlayerSnapshot } from "@/lib/services/player";
 import { SimulationBanner } from "@/components/ui/StateViews";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 const NAV_GROUPS = [
   {
@@ -458,6 +459,7 @@ export function AppShell({
           <SimulationBanner compact />
           {children}
         </main>
+        <SiteFooter />
       </div>
 
       {/* Mobile Bottom Navigation */}

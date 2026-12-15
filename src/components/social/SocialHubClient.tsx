@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart, MessageSquare, Newspaper, Crown, Users, Send } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/StateViews";
+import { EmptyState, ContextDisclaimer } from "@/components/ui/StateViews";
 import { formatDateTimeIN, formatINRCompact } from "@/lib/format";
 
 interface PostRow {
@@ -159,6 +159,7 @@ export function SocialHubClient({
 
       {tab === "feed" ? (
         <div className="space-y-5">
+          <ContextDisclaimer text="User-generated opinions are not official TRADEVERSE recommendations." />
           <Card className="p-5">
             <form onSubmit={handleCreatePost} className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -312,7 +313,9 @@ export function SocialHubClient({
       ) : null}
 
       {tab === "billionaires" ? (
-        <Card>
+        <div className="space-y-4">
+          <ContextDisclaimer text="Rankings reflect in-game statistics only and do not represent real-world wealth." />
+          <Card>
           <CardHeader
             title="Billionaires Board (Verified Net Worth)"
             subtitle="Ranked by Total Eligible Assets minus Outstanding Virtual Liabilities"
@@ -352,6 +355,7 @@ export function SocialHubClient({
             </table>
           </div>
         </Card>
+        </div>
       ) : null}
 
       {tab === "clubs" ? (

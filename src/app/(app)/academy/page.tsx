@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { AcademyClient } from "@/components/academy/AcademyClient";
+import { ContextDisclaimer } from "@/components/ui/StateViews";
 
 export default async function AcademyPage() {
   const auth = await getAuthenticatedPlayer();
@@ -55,6 +56,7 @@ export default async function AcademyPage() {
           Master market fundamentals, chart structure, and risk sizing to unlock Tradeverse Bank loans.
         </p>
       </div>
+      <ContextDisclaimer text="Content is provided for general informational and entertainment purposes. It is not personalized financial advice or a guarantee of learning outcomes." />
 
       <AcademyClient
         courses={courses}

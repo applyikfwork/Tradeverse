@@ -11,9 +11,18 @@ export function SimulationBanner({ compact = false }: { compact?: boolean }) {
     >
       <ShieldAlert className="h-3.5 w-3.5 text-[#315FE8] shrink-0" />
       <span>
-        <strong className="font-semibold text-[#172033]">India • INR (₹)</strong>{" "}
+        <strong className="font-semibold text-[#172033]">India • Virtual INR (₹)</strong>{" "}
         — {SIMULATION_BADGE_TEXT}
       </span>
+    </div>
+  );
+}
+
+export function ContextDisclaimer({ text }: { text: string }) {
+  return (
+    <div className="flex items-center gap-2 rounded-xl border border-[#C4912C]/35 bg-[#C4912C]/10 px-3.5 py-2 text-xs font-medium text-[#6E4E0D]">
+      <ShieldAlert className="h-3.5 w-3.5 text-[#C4912C] shrink-0" />
+      <span>{text}</span>
     </div>
   );
 }

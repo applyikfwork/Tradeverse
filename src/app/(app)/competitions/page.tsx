@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CompetitionsClient } from "@/components/social/CompetitionsClient";
+import { ContextDisclaimer } from "@/components/ui/StateViews";
 
 export default async function CompetitionsPage() {
   const auth = await getAuthenticatedPlayer();
@@ -38,6 +39,7 @@ export default async function CompetitionsPage() {
           Fair, objective skill challenges with identical starting conditions and verified metrics.
         </p>
       </div>
+      <ContextDisclaimer text="Rankings reflect in-game statistics only and do not represent real-world wealth." />
 
       <CompetitionsClient competitions={items} />
     </div>

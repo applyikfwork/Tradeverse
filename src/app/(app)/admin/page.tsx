@@ -3,6 +3,7 @@ import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card } from "@/components/ui/Card";
 import { AdminClient } from "@/components/admin/AdminClient";
+import { AdminLegalSection } from "@/components/admin/AdminLegalSection";
 import { formatINRCompact } from "@/lib/format";
 
 export default async function AdminPage() {
@@ -22,6 +23,7 @@ export default async function AdminPage() {
     tradesCountRes,
     postsCountRes,
     auditRes,
+    consentsRes,
   ] = await Promise.all([
     admin
       .from("profiles")
@@ -41,6 +43,11 @@ export default async function AdminPage() {
       .from("admin_audit_logs")
       .select("*")
       .order("created_at", { ascending: false })
+      .limit(25),
+    admin
+      .from("user_legal_consents")
+      .select("*")
+      .order("consented_at", { ascending: false })
       .limit(25),
   ]);
 
@@ -96,6 +103,8 @@ export default async function AdminPage() {
         auditLogs={auditRes.data ?? []}
         roles={snapshot.adminRoles}
       />
+
+      <AdminLegalSection consents={consentsRes.data ?? []} />
     </div>
   );
 }

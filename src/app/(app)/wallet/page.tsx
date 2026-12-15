@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedPlayer } from "@/lib/services/player";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/StateViews";
+import { EmptyState, ContextDisclaimer } from "@/components/ui/StateViews";
 import { formatDateTimeIN, formatINR } from "@/lib/format";
 
 export default async function WalletPage() {
@@ -50,6 +50,7 @@ export default async function WalletPage() {
           Immutable double-entry virtual INR ledger connected across Banking, Trading, Academy, and Empire.
         </p>
       </div>
+      <ContextDisclaimer text="Virtual balance only. No real money is held or transferred." />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5">
